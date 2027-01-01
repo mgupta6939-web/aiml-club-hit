@@ -26,6 +26,7 @@ model User {
   @@unique([email])
   @@map("user")
   roles UserRole[]
+  registrations Registration[]
 }
 
 model Session {
@@ -92,4 +93,33 @@ model UserRole {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, role])
+}
+enum RegStatus {
+  CONFIRMED
+  WAITLISTED
+  CANCELLED
+}
+
+model Event {
+  id            String         @id @default(cuid())
+  slug          String         @unique
+  title         String
+  startsAt      DateTime
+  deadline      DateTime
+  venue         String
+  capacity      Int
+  published     Boolean        @default(false)
+  registrations Registration[]
+}
+
+model Registration {
+  id        String    @id @default(cuid())
+  eventId   String
+  userId    String
+  status    RegStatus
+  createdAt DateTime  @default(now())
+  event     Event     @relation(fields: [eventId], references: [id])
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@unique([eventId, userId])
 }
