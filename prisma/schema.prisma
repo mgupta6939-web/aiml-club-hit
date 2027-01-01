@@ -120,6 +120,15 @@ model Registration {
   createdAt DateTime  @default(now())
   event     Event     @relation(fields: [eventId], references: [id])
   user      User      @relation(fields: [userId], references: [id])
+  ticket     String      @unique @default(dbgenerated("gen_random_uuid()::text"))
+  attendance Attendance?
 
   @@unique([eventId, userId])
+}
+model Attendance {
+  id             String       @id @default(cuid())
+  registrationId String       @unique
+  checkedInById  String
+  checkedInAt    DateTime     @default(now())
+  registration   Registration @relation(fields: [registrationId], references: [id])
 }
